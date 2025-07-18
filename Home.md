@@ -1,1 +1,3 @@
-Welcome to the OMS-Framework wiki!
+The Observed Maturity Scoring Framework is an in-development framework to be used by long-term offensive security engagements to evaluate their clients' overall security maturity score based on four distinct metrics. Observation Handling,  Compromise Containment, Social Engineering Containment, and Potential Financial Impact Risk. Each category's score is determined through a series of values and calculations based on factual evidence collected during a given observation period. At a minimum, an observation period is 30 days, but it can extend to 180 days based on tracking visibility. 
+
+This framework is still a Work In Progress and is not completed for public consumption. 
