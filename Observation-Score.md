@@ -62,7 +62,7 @@ Where `DREAD_open_c` is the total additive sum of all the open observations' DRE
 
 Once we have our average, we can then determine the risk score for the class, which would be
 
-`riskScore_C = clamp( (F – avgDREAD_c) / (F – RT) * 100 , 0 , 100 )
+`riskScore_C = clamp( (F – avgDREAD_c) / (F – RT) * 100 , 0 , 100 )`
 
 - We start by clamping the result of `x` between 0 and 100 to ensure we maintain our standard valuation
 - We then have to input two new variables of `F` and `RT`
