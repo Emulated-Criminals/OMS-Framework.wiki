@@ -40,13 +40,13 @@ We then determine the open score with the following equation
 
 - Again, `c` is relating to our exposure class. We need to "clamp" or restrict our score from a 0-100 result, so we state that if X is below 0, we set the result to 0, if it is above 100, we set the result to 100
 - `T` is our maturity target for the outstanding issue. 
-- - For Logic, that would be one per one hundred (100) assets, which would mean `T= 0.01`
-- - For Human, that would be one per fifty (50) employees, which would set `T=0.02`
-- - For Physical, that would be one per one phsyical location, which would set `T=1`
+ - For Logic, that would be one per one hundred (100) assets, which would mean `T= 0.01`
+ - For Human, that would be one per fifty (50) employees, which would set `T=0.02`
+ - For Physical, that would be one per one phsyical location, which would set `T=1`
 - `W` is our "worst-case" floor
-- - For logical, this would be `W=1.0`
-- - For Human, this would be  `W=2.0`
-- - For Physical, this would be `W=2.0`
+ - For logical, this would be `W=1.0`
+ - For Human, this would be  `W=2.0`
+ - For Physical, this would be `W=2.0`
 
 We repeat this equation for all exposure classes being evaluated under the observation period.  This is to ensure that we determine how well an organization handles its volume of remediation over the observed period of time, rather than just the risk score itself.  
 
