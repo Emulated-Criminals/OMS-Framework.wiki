@@ -4,18 +4,18 @@ The **Social Engineering Containment Metric (SECM)** is a combined metric for ho
 
 The score takes into account five distinct sub-metrics: **Attack Success Rate, Detection Rate, Reporting Rate, Response/Containment Time, and Outcome Severity.**
 
-Like many things in security, many words share overlapping definitions. For the purpose of extreme clarity, when we refer to an **attempt** throughout this SECM explanation, an attempt is being used as an all-inclusive term for any single red team social engineering action, whether that be an email, a phone call, a physical badge tailgating attempt, or a helpdesk pretext.
+For the purpose of extreme clarity, when we refer to an **attempt** throughout this SECM explanation, an attempt is being used as an all-inclusive term for any single red team social engineering action, whether that be an email, a phone call, a physical badge tailgating attempt, or a helpdesk pretext.
 
 Before any calculations are performed, we must first ensure that our dataset for the denominator, which is the attempt count, is sufficient for accurately calculating all variables. Each attempt, regardless of medium or method, must track the following variables:
 
 - **Success** – Did the attempt achieve its declared objective (credential capture, unauthorized access, policy bypass, financial/social engineering impact)?
-- **Detection** – Was the attempt detected by the organization (via toolset, SOC, or staff flagging) before or during compromise?
-- **Report** – Was the attempt reported by staff to security through approved channels?
-- **Containment** – If successful, was the compromise neutralized (credential reset, ticket canceled, badge revoked, access blocked)?
+- **Detection** – Was the attempt detected and or prevented by the organization's security staff or tool set, before or during the campaign? This metric focuses solely on the security team's capability and support in detecting and/or preventing malicious activity during the campaign.
+- **Report** – Was the attempt reported by staff to the security team through a trackable channel? A trackable channel can be defined as an email phishing report tool, an email to security staff, or a message through a workplace instant messaging application to security staff. This metric is largely post-action recorded, unless the observation team has access to a reporting toolset. 
+- **Containment** – If the attempt was successful in its objective, was the compromise fully contained or neutralized? Examples of containment could include credential reset, badge revoke, and access blocked. In the event that actions were taken but the observing red team was not removed fully from the compromise, the containment score is marked as a 0. 
 - **Containment Time** – The duration from detection to effective containment/remediation.
 - **Outcome Class** – A severity value (1–3) representing the potential impact of the successful attempt.
 
-In the event of running a red team exercise such as Insider Threat or Assumed Compromise, the initial conditions provided by the blue team are not counted as attempts for the purposes of SECM scoring.
+In the event of running a red team exercise, such as Insider Threat or Assumed Compromise, the initial conditions provided by the blue team are not counted as attempts for the purposes of SECM scoring.
 
 ---
 
@@ -23,17 +23,89 @@ In the event of running a red team exercise such as Insider Threat or Assumed Co
 
 ### Attack Success Rate (ASR)
 
-ASR measures how often social engineering attempts achieve their intended objective. Lower is better.
+ASR attempts to measure how often, during an observation period, social engineering attempts achieve their intended objective. A higher rate is better because it reflects stronger preventive and resilience measures already in place within the observed organizations. This metric aims to capture an organization's resistance to initial compromise directly. If the red team can repeatedly achieve success, it highlights gaps in preventive controls like phishing-resistant MFA, physical enforcement, user training, etc. If the majority of attempts fail, it could potentially highlight safeguards or personnel are trained and working as expected
 
-```
-ASR_raw = Successes / Attempts
-ASR_score = (1 - ASR_raw) * 100
-```
+The simplest form of ASR looks at how many total attempts across the observation period were successful. Which can be calculated using:
 
 
-This ensures organizations with fewer successful compromises are rewarded.
+$$
+ASR_{raw} = \frac{Successes}{Attempts}
+$$
+
+Where **Successes** is equal to the number of attempts that met the declared red-team objective, for example credential capture, policy bypass, or unauthorized access
+And **Attempts** is equal to the total number of red-team SE actions conducted during the observation period.
+
+While the simplest form could realistically and easily cover smaller level SE actions, like piggybacking or vishing,  it does create a problem viewable metric issue when attempting to calculate broadcast-style SE campaigns. A single campaign sent to 100 people isn't the same as a spear-phish to 5. For these types of SE actions, we need to include an additional calculation called a Campaign-Level Success Rate (CSR), which can be calculated as such
+
+$$
+CSR_i = \frac{Successes_i}{Targets_i}
+$$
+
+Where **i** is equal to each campaign, in these types of broadcast-style SE actions, a campaign is defined as a SE action that has the same context. More plainly put, if you send the same phishing pretext to 100 people, that's one campaign. 
+**Success_i** is equal to the number of individuals who failed that campaign of **i**
+**Targets_i** is equal to the number of individuals targeted within that campaign.
+
+This ensures that we can appropriately calculate what was observed vs over-inflating or under-reporting risk metrics because of the various sizes of an organization. 
+
+### Calculating the ASR score
+
+If both ASR_raw and CSR are available and used we must combine and calculate them. When calculating ASR_raw we must also include each broadcast campaign within the calculation.
+
+$$
+ASR_{score} = \left( \frac{(1 - ASR_{raw}) + (1 - CSR)}{2} \right) \times 100
+$$
+
+if only ASR_raw was used
+
+$$
+ASR_{score} = (1 - ASR_{raw}) \times 100
+$$
+
+
+
+If the score is equal to 100 then it means that no red team attempts succeeded. If the score is equal to 0, then that means that every attempt succeeded. 
+
+### Example
+
+Given the following scenario, two SE attempts were made and recorded by the observing red team
+
+**Phishing**
+- 1 Campaign
+  - 100 people targeted
+  - 17 failed (gave creds, clicked, etc.)
+
+**Physical intrusion attempt**
+- 1 attempt, 
+  - succeeded
+
+
+**Step 1** - _CSR for phishing_ 
+
+$$
+CSR = \frac{17}{100} = 0.17  
+$$
+
+**Step 2** - _ASR_Raw Across all attempts_ 
+
+$$
+ASR{raw} = \frac{2}{2} = 1.0
+$$
+
+**Step 3** - _Combine ASR_raw and CSR_ 
+
+$$
+ASR_{score} = \left( \frac{(1 - 1) + (1 - 0.17)}{2} \right) \times 100
+$$
+
+$$
+ASR_{score} =  \frac{(0 + 0.83)}{2} \times 100 = 41.5
+$$
+
+**Final Result** ASR Score = 41.5
 
 ---
+
+
 
 ### Detection Rate (DR)
 
