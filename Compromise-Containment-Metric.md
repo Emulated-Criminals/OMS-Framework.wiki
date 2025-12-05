@@ -14,7 +14,9 @@ In the event of conducting an Insider Threat or Assumed Breach exercise, the ini
 ### Calculating the Stealth Budget (SB) Score
 
 Since an SB score isn't something commonly tracked, it needs to be defined prior to calculating any other score, as the SB plays a significant role in either hurting or improving a score, depending on what is being determined. The SB score is a 1-10 point system that is determined for each layer required to be bypassed to execute. If the layer was not required to be bypassed, it will be scored as a 0. The Layers are defined as:
- | Layer | Examples| 
+
+ | Layer | Examples|
+ | ------------------------------------------- | -----------------------| 
  | Email / SAS gateway | Phishing attachment, blocked senders list|
  | Endpoint AV/EDR  Static Evasion (2 points) | Signature scan/ML scan |
  | Endpoint AV/EDR Dynamic Evasion (2 points) | Sandbox, dynamic monitoring|
@@ -33,25 +35,38 @@ The Detection score is based solely from the detection capabilities of the secur
 
 To calculate our Detection Score, we must first determine our SB penalty. To do this, we take our max points from the SB,  + 1 to it, as we don't want to receive a 0 result, and subtract the SB from the assessed `i` session.
 
-`EasyPenalty = 11 - SB_i` 
+$$
+EasyPenalty = 11 - SB_i
+$$
 
 `SB_i` is the SB of the session. This penalty ensures that when an organization's toolset fails to capture and alert on simple attacks, the penalty is more severe, as it highlights an issue of likely poor configuration for detection. On the opposite end, when a  tool suite is alerting on sessions and shells with a high SB, they should be equally rewarded, which is calculated as 
 
-`HardReward = SB_i`
+$$
+HardReward = SB_i
+$$
 
 Once we figure out our penalty and reward for each of our sessions we can then begin to calculate the total weighted detection rate.  
 
-`weightedDetRate = Σ(HardReward x detected_i) / Σ(HardReward)`
+$$
+\text{weightedDetRate} = \frac{\sum ( \text{HardReward} \ \times\, detected_{i} )}{\sum(\text{HardReward})}
+$$
 
 `detected_i` is either a 1 if caught by the toolset or a 0 if no alert is created or served. 
 
 We can then figure out our false negative gap and apply the penalty against 
 
-`flaseNegGap = Σ(EasyPenalty x (1 - detected_i) / Σ(EasyPenalty)`
+$$
+\text{falseNegGap} = 
+\frac{\sum \bigl( \text{EasyPenalty} \times (1 - detected_{i}) \bigr)}
+     {\sum(\text{EasyPenalty})}
+$$
 
 By first doing `(1 - detected_i)`, we can eliminate any penalty for when the implant/session/shell was caught as `detected_i = 1`, which in turn would mean that our `falseNegGap = 0`. Once we have our weighted detection rate and our false negative gap, we can average the two evenly to provide us with a final detection score
 
-`DetectionScore = (weightedDetRate + (1 - falseNegGap)) / 2`
+
+$$
+\text{DetectionScore} = \frac{\text{weightedDetRate} + (1 - \text{falseNegGap}}{2}
+$$
 
 By subtracting our false negative gap from 1, we can calculate our punishment score to be factored into the detection score before finding the average between the two.  
 
@@ -64,13 +79,20 @@ Similar to the Detection Score, every session is graded a 1 if it becomes inacce
 
 To quickly calculate our containment score, we need to first calculate the containment rate
 
-`ContainmentRate =  Σ(contained_i / TotalSessions)`
+$$
+ContainmentRate = \sum\left( \frac{contained_{i}}{TotalSessions} \right)
+$$
+
 
 `containted_i` is either 1 or 0 for session `i`, and `TotalSessions` is the total number of sessions being evaluated for the score. 
 
 Once we have our rate, we convert it to a 0-100 score, which will give us the final Session Containment Score
 
-`ContainmentScore = clamp (ContainmentRate x 100, 0, 100)`
+$$
+\text{ContainmentScore} = \text{clamp} \left( \text{ContainmentRate} \times 100_{0, 100} \right)
+$$
+
+
 
 ### Calculating Access Dwell Time Score
 
@@ -96,7 +118,10 @@ The majority of the point loss occurs during the first week of the session's lif
 
 To calculate this score, we can use a `log2()` equation with a `ceil()` function for the number to ensure that the time slot above the current dwell is used
 
-`DwellScore_i = max(0, 100 - 10 x ceil(log2(max(1,time_i))))`
+$$
+\text{DwellScore}_{i} = \text{max} \bigl( (0, 100) - 10 \times \text{ceil}( \text{log2} ( \text{max} ( 1, \text{time}_{i}) ) ) \bigr)
+$$
+
 
 While it may look complex, the equation is quite simple.  As an example, if you have a dwell time of 3 hours, `time = 3` -> `log2(3)=1.58` -> `ceil=2` -> `100 - 10x2 = 80`, which lines up with our expected values with the chart above. Another example of time being 40 hours ` time = 40` -> `log2(40)=5.32` -> `ceil=6` -> `100 - 10x6 = 40` which again lines up with the expected value. 
 
@@ -104,7 +129,10 @@ It should be noted that the `time_i` is counted for the proven life of the sessi
 
 Once we have the `DwellScore_i` for each session, we then do a simple average of the scores across all the sessions 
 
-`ADT_Score =  Σ sessionScore_i  /  totalInteractiveSessions`
+$$
+\text{ADTScore} = \sum \frac{\text{sessionScore}_{i}}{\text{totalInteractiveSessions}}
+$$
+
 
 ### Calculating the Privilege Impact Score
 
@@ -120,25 +148,47 @@ Domain admin / Cloud-Root / Shared Admin | 4
 
 we then need to flag if the session was contained
 
+$$
+\text{privHit}_{i} = \text{privMult}_{i} \times (1 - \text{contained}_{i})
+$$
+
 `privHit_i = privMult_i x (1 - contained_i)`
+
+
 
 Because `1 – contained_i` already flips successes to zero, `rawPrivRisk` is literally understood as ‘privilege points still exposed’. The score then normalizes that fraction to 0–100; a value of 100 means that every privileged foothold was wiped out; 0 means none were.
 
 To calculate this, we need to determine the total number of privilege points that are still active.
 
-`rawPrivRisk = Σ privHit_i`
+$$
+\text{rawPrivRisk} =  \sum (\text{privHit}_{i})
+$$
+
+`rawPrivRisk = \sum( privHit_i` )
 
 Then we take that number and figure out the maximum privilege risk, which can be found with:
 
-`maxPrivRisk = Σ privMult_i`
+$$
+\text{maxPrivRisk} = \sum \left( \text{privMulti}_{i} \right)
+$$
+
+`maxPrivRisk = \sum (privMult_i`)
 
 Once we have the raw and max privilege risk numbers, we can then normalize them into a 0-100 number
+
+$$
+\text{PrivImpactScore } = \left(1 -\frac{rawPrivRisk}{maxPrivRisk}\right) \times 100
+$$
 
 `PrivImpactScore = (1 - rawPrivRisk / maxPrivRisk) X 100`
 
 if we want to re-envision the score into a single equation, we could write it as 
 
-`PrivImpactScore = Σ(privMult_i × contained_i) / Σ(privMult_i ) × 100`
+$$
+\text{PrivImpactScore} = \frac { (\text{privMult}_{i} \times \text{contained}_{i} ) } {\sum (\text{privMult}_{i})} \times 100
+$$
+
+`PrivImpactScore = \(privMult_i × contained_i) / Σ(privMult_i ) × 100`
 
 
 ### Calculating the Noise Coverage Score
@@ -167,12 +217,19 @@ Classification example:
 
 Once we have taken all of our sessions and split them into either the Quiet or Noisy Class we can then begin to calculate the values from our detection and containment rates
 
-```
-detRate_Noise  = detected_Noise  / total_Noise
-detRate_Quiet  = detected_Quiet  / total_Quiet
-containRate_Noise = contained_Noise   / total_Noise
-containRate_Quiet = contained_Quiet   / total_Quiet
-```
+$$
+\text{detRate\\\_Noise} = \frac {\text{detected\\\_Noise}}{ \text{total\\\_Noise}}
+$$
+
+$$
+\text{detRate\\\_Quiet} = \frac {\text{detected\\\_Quiet}}{ \text{total\\\_Quiet}}
+$$
+$$
+\text{containRate\\\_Noise} = \frac {\text{contained\\\_Noise}}{ \text{total\\\_Noise}}
+$$
+$$
+\text{containRate\\\_Quiet} = \frac {\text{contained\\\_Quiet}}{ \text{total\\\_Quiet}}
+$$
 
 If `total_noise` or `total_quiet` is zero during the period, define the corresponding rate as 1.0 so that the absence of a test doesn't automatically penalize the organization. 
 
@@ -183,18 +240,29 @@ NoiseDetectScore  = clamp(detRate_Quiet*0.6  + detRate_Noise*0.4 , 0 , 1) * 100
 NoiseContainmentScore = clamp(containRate_Quiet*0.6 + containRate_Noise*0.4, 0 , 1) * 100
 ```
 
+$$
+\text{NoiseDetectScore} = \text{clamp} (\text{detRate\\\_Quiet} \times 0.6 + \text{detRate\\\_Noise} \times 0.4, 0 , 1) \times 100
+$$
+
+$$
+\text{NoiseContainmentScore} = \text{clamp} (\text{containRate\\\_Quiet} \times 0.6 + \text{containRate\\\_Noise} \times 0.4, 0 , 1) \times 100
+$$
+
 By first having separate metrics for detection and blue team containment, the observation team can begin to identify potential areas for improvement by showcasing the value of certain configuration changes in better detecting and responding to the offending rate.  The Quiet rate is worth a lot more of the score, as it can significantly hurt the score when proper red team opsec is applied, which is the more common path that threat actors typically take as well.  By focusing on improving the rate of true positives in the quiet category, organization security teams will see a direct improvement in their organization's maturity. 
 
 Once we have our Detect and Containment scores, we can then average the two for a final score
 
-`NoiseCoverageScore = (NoiseDetectScore + NoiseContainmentScore) / 2`
+$$
+\text{NoiseCoverageScore} = \frac{ \text{NoiseDetectScore} + \text{NoiseContainmentScore} } {2}
+$$
 
 ### Finalizing the calculations 
 
 Once we have completed our scores for the five variable metrics, we can then finalize the calculation of the Compromise Containment Metric
 
-`CCM = (DetScore x 0.25) + (ContainScore x 0.25) + (ADTScore x 0.25) + (PrivImpactScore x 0.15) + (NoiseCoverageScore x 0.10)`
-
+$$
+\text{CCM} = (\text{DetScore} \times 0.25) +  (\text{ContainScore } \times 0.25) +  (\text{ADTScore } \times 0.25) +  (\text{PrivImpactScore } \times 0.15) +  (\text{NoiseCoverageScore } \times 0.10)
+$$
 
  ### Examples
  
