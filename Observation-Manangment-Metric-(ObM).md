@@ -1,4 +1,4 @@
-The observation score condenses into one clear metric how effectively an organization manages, prioritizes, and resolves identified Observations over a given observed period. The calculation blends four evidence-based signals: exposure-specific risk volume, backlog density, inherent danger of Observations, and remediation speed. Each of these categories is normalized to a 0-100 scale and combined into a final score that is both transparent and defensible. 
+The Observation Management Metric condenses into one clear metric how effectively an organization manages, prioritizes, and resolves identified Observations over a given observed period. The calculation blends four evidence-based signals: exposure-specific risk volume, backlog density, inherent danger of Observations, and remediation speed. Each of these categories is normalized to a 0-100 scale and combined into a final score that is both transparent and defensible. 
 
 ## Observation Definition 
 Before we break down the scoring system, we must first define what an Observation is. This framework defines **"Observations"** as an outline of an issue in that is, either: 
