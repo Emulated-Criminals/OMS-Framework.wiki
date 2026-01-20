@@ -39,7 +39,7 @@ As a final note, potential financial impacts are not intended to represent accum
 Once all applicable exposures for the window are identified, the total potential financial exposure is compared directly to the organization’s stated tolerance using a ratio:
 
 $$
-\text{FIMScore} = \frac{\sum(\text{PotentialFinancialImpact})} {\text{FinancialTolerance}}
+\text{ExposureRatio} = \frac{\sum(\text{PotentialFinancialImpact})} {\text{FinancialTolerance}}
 $$
 
 Because FIM measures resilience rather than punishment, exposure is capped at the tolerance level. Any exposure equal to or exceeding tolerance is treated as full erosion of financial resilience for that observation period. So we just ensure that a minimum of 0 and a maximum of 1 exists
@@ -64,10 +64,19 @@ $$
 \frac{450,000} {1,000,000} = 0.45
 $$
 
-Since this falls within our normalization of 0 and 1, we can continue to calculate our score. 
+Then we ensure our effective exposure falls within our minimum and maximum.
 
 $$
-100 \times 0.45 = 45
+ \text{minimum}(0.45}, 1.0) = 0.45 
 $$
+
+Now finalize with getting the FIM Score
+
+$$
+ 100 \times (1 - 0.45) = 65 
+$$
+
+
+
 
 
