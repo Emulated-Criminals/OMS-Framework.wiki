@@ -73,7 +73,7 @@ $$
 Now finalize with getting the FIM Score
 
 $$
- 100 \times (1 - 0.45) = 65 
+ 100 \times (1 - 0.45) = 55 
 $$
 
 
