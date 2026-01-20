@@ -67,7 +67,7 @@ $$
 Then we ensure our effective exposure falls within our minimum and maximum.
 
 $$
- \text{minimum}(0.45}, 1.0) = 0.45 
+ \text{minimum}(0.45, 1.0) = 0.45 
 $$
 
 Now finalize with getting the FIM Score
